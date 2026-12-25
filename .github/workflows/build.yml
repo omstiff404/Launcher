@@ -7,6 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Ekstrak zip
+        run: |
+          unzip -q '*.zip' -d src
+          DIR=$(dirname "$(find src -name settings.gradle.kts | head -n 1)")
+          echo "PROJECT=$DIR" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -14,8 +19,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - run: gradle assembleDebug --stacktrace
+      - name: Build
+        run: gradle -p "$PROJECT" assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: NaraLauncher-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: src/**/app-debug.apk
